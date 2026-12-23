@@ -571,6 +571,7 @@
         var pairs = [
             ['exportToggleBtn', 'exportPopover'],
             ['viewToggleBtn', 'viewPopover'],
+            ['skinToggleBtn', 'skinPopover'],
             ['helpToggleBtn', 'helpPopover']
         ];
         var openBtn = null, openPop = null;   /* the open pair, if any */
@@ -611,6 +612,65 @@
             if (openPop.contains(t) || t === openBtn) return;
             closeOpen();
         });
+    }
+
+    /* ---------------------------------------------------------------- *
+     * S2: Skins — WMP-style theme picker. Seven CSS token skins live on
+     * html[data-theme] in index.html; the selection persists via
+     * localStorage and is applied before the first render. Each row shows
+     * a two-color swatch chip (surface + accent) + a human-readable name.
+     * ---------------------------------------------------------------- */
+    var THEME_KEY = 'fractdith_theme';
+    var SKINS = [
+        { id: 'ascii-xp', label: 'XP \u00D7 ASCII', surface: '#000000', accent: '#66E83D' },
+        { id: 'wmp9-silver', label: '9 Series Silver', surface: '#D8DFE8', accent: '#1B5CC8' },
+        { id: 'classic-98', label: 'Classic Grey', surface: '#C0C0C0', accent: '#000080' },
+        { id: 'reactor-green', label: 'Reactor Phosphor', surface: '#041008', accent: '#58FF78' },
+        { id: 'deck-amber', label: 'Hi-Fi Amber', surface: '#120C06', accent: '#FFC062' },
+        { id: 'quicksilver', label: 'Quicksilver Ice', surface: '#0F1620', accent: '#5CC8FF' },
+        { id: 'media-center', label: 'Media Center Night', surface: '#07122B', accent: '#45C7FF' }
+    ];
+
+    function skinById(id) {
+        for (var i = 0; i < SKINS.length; i++) {
+            if (SKINS[i].id === id) return SKINS[i];
+        }
+        return null;
+    }
+
+    /* Apply a skin: validate against SKINS (fallback 'ascii-xp'), flip the
+       token sheet, mirror aria-pressed onto every row, persist best-effort. */
+    function applyTheme(id, silent) {
+        if (!skinById(id)) id = 'ascii-xp';
+        document.documentElement.dataset.theme = id;
+        var rows = document.querySelectorAll('.skin-row');
+        for (var i = 0; i < rows.length; i++) {
+            rows[i].setAttribute('aria-pressed',
+                rows[i].getAttribute('data-theme-id') === id ? 'true' : 'false');
+        }
+        try { localStorage.setItem(THEME_KEY, id); } catch (e) { /* private mode */ }
+        if (!silent) toast('Theme: ' + skinById(id).label);
+    }
+
+    /* Populate #skinList with native row buttons: swatch chip + name. */
+    function initSkins() {
+        var list = $('skinList');
+        if (!list) return;
+        list.innerHTML = '';
+        for (var i = 0; i < SKINS.length; i++) {
+            (function (skin) {
+                var row = h('button', {
+                    class: 'skin-row', 'data-theme-id': skin.id, 'aria-pressed': 'false'
+                });
+                var chip = h('span', { class: 'skin-swatch', 'aria-hidden': 'true' });
+                chip.appendChild(h('i', { style: 'background:' + skin.surface }));
+                chip.appendChild(h('i', { style: 'background:' + skin.accent }));
+                row.appendChild(chip);
+                row.appendChild(h('span', { text: skin.label }));
+                row.addEventListener('click', function () { applyTheme(skin.id, false); });
+                list.appendChild(row);
+            })(SKINS[i]);
+        }
     }
 
     /* X3: Enhancements tray — collapsible pitch-black drawer docked in #stage
@@ -820,6 +880,12 @@
         renderWing();
         syncLoopPlayback();   /* default mode 'static': paused, no rAF */
         applyElasticCanvasSize(currentRes(), currentRes());   /* R2: initial elastic vars + LCD sync */
+        /* S2: restore the saved skin (validated by applyTheme) before the
+           first render so the token sheet never flashes the wrong theme. */
+        var savedTheme = 'ascii-xp';
+        try { savedTheme = localStorage.getItem(THEME_KEY) || 'ascii-xp'; } catch (e) { /* private mode */ }
+        initSkins();
+        applyTheme(savedTheme, true);
         fullRender();   /* initial render + first history pill */
     }
 
