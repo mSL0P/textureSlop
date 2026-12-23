@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FractDith HTML5 Studio</title>
+<style>
+  :root{
+    --void:#000000; --shell:#000000; --panel:#000000; --panel2:#0A0E14;
+    --well:#000000; --line:#C8D4E6; --line-hi:#FFFFFF; --line-lo:#000000;
+    --text:#E8F0FF; --dim:#98A8C0; --cobalt:#1E5CD9; --cobalt-lo:#1245A8;
+    --term:#66E83D; --danger:#e0616f; --radius:0;
+  }
+  *{box-sizing:border-box;border-radius:0}
+  html,body{margin:0;height:100%;background:var(--void);color:var(--text);
+    font:13px/1.45 Consolas,"Cascadia Mono",ui-monospace,monospace;
+    font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+  /* void: pure pitch-black backdrop; page scrolls when chassis outgrows viewport */
+  body{min-height:100vh;height:auto;display:flex;padding:24px 16px;
+    overflow:auto;background:#000000}
+  button,input,select{font:inherit;color:var(--text)}
+  kbd{background:#000000;border:1px solid var(--dim);
+    padding:0 4px;font-size:11px;color:var(--dim)}
+  /* Subtle kbd chip inside cobalt primary button */
+  button.primary kbd{background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.4);
+    color:#FFFFFF}
+
+  /* ---------- ASCII wireframe shell (elastic fit-content, capped at 96vw) ---------- */
+  #shell{position:relative;margin:auto;width:fit-content;max-width:96vw;
+    display:flex;flex-direction:column;background:#000000;border:1px solid var(--line)}
+  #shell.theater{max-width:96vw}
+  /* Decorative ASCII box-drawing corner & junction characters */
+  .ascii-corner,.ascii-junc{position:absolute;width:8px;height:16px;line-height:16px;
+    text-align:center;background:#000000;color:var(--line);font-size:13px;
+    pointer-events:none;user-select:none;z-index:10}
+  .ascii-tl{top:-8px;left:-4px}
+  .ascii-tr{top:-8px;right:-4px}
+  .ascii-bl{bottom:-8px;left:-4px}
+  .ascii-br{bottom:-8px;right:-4px}
+  #titlebar::before,#transportDeck::before{content:"\251C";position:absolute;left:-4px;bottom:-8px;
+    width:8px;height:16px;line-height:16px;text-align:center;background:#000000;
+    color:var(--line);pointer-events:none;z-index:10}
+  #titlebar::after,#transportDeck::after{content:"\2524";position:absolute;right:-4px;bottom:-8px;
+    width:8px;height:16px;line-height:16px;text-align:center;background:#000000;
+    color:var(--line);pointer-events:none;z-index:10}
+  #transportDeck::before{bottom:auto;top:-8px}
+  #transportDeck::after{bottom:auto;top:-8px}
+  #playlistWing::before{content:"\252C";position:absolute;left:-4px;top:-8px;
+    width:8px;height:16px;line-height:16px;text-align:center;background:#000000;
+    color:var(--line);pointer-events:none;z-index:10}
+  #playlistWing::after{content:"\2534";position:absolute;left:-4px;bottom:-8px;
+    width:8px;height:16px;line-height:16px;text-align:center;background:#000000;
+    color:var(--line);pointer-events:none;z-index:10}
+
+  /* ---------- Row 1: Terminal Titlebar w/ slim XP Cobalt Top Accent ---------- */
+  #titlebar{position:relative;display:flex;align-items:center;justify-content:space-between;
+    gap:8px;flex-wrap:wrap;min-height:40px;padding:4px 8px;
+    background:#000000;color:var(--text);
+    box-shadow:inset 0 2px 0 var(--cobalt);border-bottom:1px solid var(--line);user-select:none}
+  .tb-left,.tb-btns{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tb-title{font-size:12px;font-weight:700;letter-spacing:1px;white-space:nowrap;
+    margin-right:8px;color:#FFFFFF}
+  .tb-dot{color:var(--cobalt);text-shadow:0 0 8px var(--cobalt)}
+  .tb-menu-btn{background:#000000;border:0;color:var(--text);
+    padding:4px 4px;min-height:24px;font-size:12px;cursor:pointer;
+    transition:background-color .16s,color .16s}
+  .tb-menu-btn::before{content:"[";color:var(--dim)}
+  .tb-menu-btn::after{content:"]";color:var(--dim)}
+  .tb-menu-btn:hover{background:#121926;color:#FFFFFF}
+  .tb-menu-btn[aria-expanded="true"]{background:var(--cobalt-lo);color:#FFFFFF}
+  .tb-menu-btn[aria-expanded="true"]::before,
+  .tb-menu-btn[aria-expanded="true"]::after{color:#FFFFFF}
+  #titlebar .seg{border:1px solid var(--line);background:#000000}
+  #titlebar .seg button{background:#000000;color:var(--dim);padding:4px 8px;min-height:24px;font-size:11px}
+  #titlebar .seg button[aria-pressed="true"]{background:#E8F0FF;color:#000000;
+    font-weight:700;box-shadow:none}
+  .tb-btns{gap:4px}
+  .tb-btns button{min-width:28px;height:24px;padding:0 4px;border:0;
+    background:#000000;color:var(--text);font-size:12px;line-height:1;cursor:pointer;
+    transition:background-color .16s,color .16s}
+  .tb-btns button::before{content:"[";color:var(--dim)}
+  .tb-btns button::after{content:"]";color:var(--dim)}
+  .tb-btns button:hover{background:#121926;color:#FFFFFF}
+  .tb-btns button:active{transform:translateY(1px)}
+  .tb-btns button[aria-pressed="true"]{background:#E8F0FF;color:#000000}
+  .tb-btns button[aria-pressed="true"]::before,
+  .tb-btns button[aria-pressed="true"]::after{color:#000000}
+  .tgroup{display:flex;align-items:center;gap:8px}
+  .chk{display:flex;align-items:center;gap:4px;color:var(--dim);font-size:12px;cursor:pointer}
+
+  /* ---------- popovers (anchored under Row 1, one open at a time) ---------- */
+  .popover{position:absolute;top:100%;left:8px;z-index:60;width:320px;
+    max-width:calc(100vw - 32px);background:#000000;
+    border:1px solid var(--line);padding:12px;color:var(--text);
+    box-shadow:0 16px 48px rgba(0,0,0,.9)}
+  .popover[hidden]{display:none}
+  .popover h2{margin:0 0 8px;font-size:12px;text-transform:uppercase;
+    letter-spacing:1px;color:var(--dim);font-weight:700}
+  .popover .row{margin-bottom:8px}
+  .popover-actions{display:flex;flex-direction:column;gap:4px}
+  .popover-actions button{text-align:left}
+  .shortcuts{display:flex;flex-direction:column;gap:8px}
+  .shortcuts div{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:12px}
+
+  input[type=number],input[type=text],select{
+    background:#000000;border:1px solid var(--line);color:var(--text);
+    padding:4px 8px;outline:none}
+  select option,select optgroup{background:#000000;color:var(--text)}
+  input[type=number]:focus,input[type=text]:focus,select:focus{border-color:var(--term)}
+  input[type=checkbox]{accent-color:var(--term)}
+  /* Consistent keyboard focus ring (WCAG 2.2: visible, >=3:1 contrast) */
+  :focus-visible{outline:2px solid #66E83D;outline-offset:2px}
+  /* Danger border for inputs with invalid content (e.g. bad hex tokens) */
+  input.bad,input.bad:focus{border-color:var(--danger)}
+
+  /* ---------- Global custom range sliders (zero default browser blue) ---------- */
+  input[type=range]{appearance:none;-webkit-appearance:none;
+    background:transparent;height:24px;margin:0;cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:8px;
+    border:0;box-shadow:0 0 0 1px var(--line);
+    background:linear-gradient(90deg,#0D260A,#2BB51B)}
+  input[type=range]::-moz-range-track{height:8px;
+    border:0;box-shadow:0 0 0 1px var(--line);
+    background:linear-gradient(90deg,#0D260A,#2BB51B)}
+  input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
+    width:8px;height:16px;margin-top:-4px;background:#E8F0FF;
+    border:1px solid #000000;border-radius:0}
+  input[type=range]::-moz-range-thumb{width:8px;height:16px;
+    border-radius:0;background:#E8F0FF;border:1px solid #000000}
+  input[type=range]:disabled{opacity:.4;cursor:not-allowed}
+  /* WMP rainbow track ONLY on hue/phase spectrum slider */
+  input[type=range].slider-hue::-webkit-slider-runnable-track{
+    background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+  input[type=range].slider-hue::-moz-range-track{
+    background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+  /* Dark-to-color track ONLY on saturation slider */
+  input[type=range].slider-sat::-webkit-slider-runnable-track{
+    background:linear-gradient(90deg,#1A1F29,#2E8BC0,#66E83D)}
+  input[type=range].slider-sat::-moz-range-track{
+    background:linear-gradient(90deg,#1A1F29,#2E8BC0,#66E83D)}
+
+  button{background:#000000;border:1px solid var(--line);
+    padding:4px 12px;min-height:28px;cursor:pointer;
+    transition:background-color .16s,border-color .16s,color .16s}
+  button:hover{background:#121926;border-color:#FFFFFF}
+  button:active{transform:translateY(1px)}
+  button.primary{background:var(--cobalt);border:1px solid #6F9DF0;color:#FFFFFF;
+    font-weight:700;letter-spacing:1px;
+    box-shadow:inset 1px 1px 0 #5C8CE8, inset -1px -1px 0 var(--cobalt-lo)}
+  button.primary:hover{background:#2E6FE8}
+  button.ghost{background:transparent;border-color:var(--dim)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  #renderTime{color:var(--term);font-variant-numeric:tabular-nums;min-width:72px}
+
+  /* ---------- layout: deck body = stage + optional right playlist wing ---------- */
+  #deckBody{flex:1;min-height:0;display:flex;background:#000000}
+  .seedrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .seedrow label{flex:0 0 40px;color:var(--dim);font-size:12px}
+  .seedrow input[type=number]{flex:1;min-width:0;width:auto}
+  .panel{background:#000000;border:0;border-bottom:1px solid var(--dim);
+    padding:8px 0;margin-bottom:8px}
+  .panel:last-child{border-bottom:0;margin-bottom:0}
+  .panel h2{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:1px;
+    color:var(--dim);font-weight:700}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .panel-head h2{margin:0}
+  .row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .row:last-child{margin-bottom:0}
+  .row label{flex:0 0 96px;color:var(--dim);font-size:12px}
+  .row .val{flex:0 0 56px;text-align:right;color:var(--term);
+    font-variant-numeric:tabular-nums;font-size:12px;white-space:nowrap}
+  .row input[type=range]{flex:1;min-width:0}
+  .row select,.row input[type=text]{flex:1;min-width:0}
+  .hint{color:var(--dim);font-size:11px;margin:4px 0 8px}
+
+  /* effects stack: 4/8px grid, collapsible fx cards + add-effect select */
+  .fx-card{border:1px solid var(--dim);background:#000000;
+    margin-bottom:8px;padding:8px}
+  .fx-card summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--text);
+    padding:4px 0;user-select:none}
+  .fx-card summary:hover{color:var(--term)}
+  .fx-card summary:focus-visible{outline:2px solid #66E83D;outline-offset:2px}
+  .fx-stage{display:inline-block;font-size:10px;font-weight:700;letter-spacing:1px;
+    text-transform:uppercase;color:var(--term);margin-right:8px}
+  .fx-card.muted summary{color:var(--dim)}
+  .fx-card.muted summary:hover{color:var(--term)}
+  .fx-card-actions{display:flex;align-items:center;gap:8px;margin:4px 0 8px}
+  .fx-card-actions label{flex:1;font-size:12px;cursor:pointer}
+  .fx-rm{margin-left:auto;border:0;background:transparent;color:var(--dim);
+    font-size:12px;padding:4px 8px;min-height:0}
+  .fx-rm:hover{background:transparent;color:var(--danger)}
+  .fx-tone{margin-top:8px;border-top:1px solid var(--dim);padding-top:8px}
+  .fx-tone summary{cursor:pointer;font-size:12px;color:var(--dim);padding:4px 0;user-select:none}
+  .fx-tone summary:hover{color:var(--text)}
+  .fx-tone summary:focus-visible{outline:2px solid #66E83D;outline-offset:2px}
+  .fx-tone-body{padding-top:8px}
+
+  /* swatches (real buttons: padding:0 reset; .active reused as copied flash) */
+  .swatches{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;margin-bottom:8px}
+  .swatch{width:24px;height:24px;padding:0;min-height:0;
+    border:1px solid var(--line);cursor:pointer}
+  .swatch.active{outline:2px solid var(--term)}
+
+  /* ---------- stage ---------- */
+  #stage{flex:0 0 auto;width:clamp(460px,var(--stage-w,512px),96vw);
+    display:flex;flex-direction:column;min-width:0;min-height:0;
+    overflow:hidden;background:#000000}
+  /* Row 2: pure black ASCII source header */
+  #vizBar{display:flex;align-items:center;gap:8px;padding:4px 12px;
+    background:#000000;border-bottom:1px solid var(--line);color:var(--text)}
+  #vizPrevBtn,#vizNextBtn{flex:0 0 auto;width:32px;padding:4px 0;min-height:24px;
+    background:#000000;border:0;color:var(--text)}
+  #vizPrevBtn:hover,#vizNextBtn:hover{background:#121926;color:#FFFFFF}
+  #vizTitle{flex:1;min-width:0;text-align:center;font-size:12px;font-weight:700;
+    letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#FFFFFF}
+  #vizEqBtn{flex:0 0 auto;font-size:12px;border:1px solid var(--line);min-height:24px;padding:0 8px}
+  #vizEqBtn[aria-expanded="true"]{background:#E8F0FF;color:#000000}
+  /* compact quick size picker in the source bar; dark styles inherit global select rules */
+  #vizResSelect{flex:0 0 auto;min-height:24px;padding:0 4px;font-size:12px}
+  #viewportWrap{flex:1;display:flex;align-items:center;justify-content:center;
+    padding:16px;min-height:0;background:#000000}
+  #view{width:var(--canvas-w,512px);height:auto;aspect-ratio:var(--canvas-ratio,1/1);
+    max-width:100%;display:block;image-rendering:pixelated;
+    border:1px solid var(--line);background:#000000}
+  /* Row 4: single-line black monospace LCD strip */
+  #statusbar{display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:8px 12px;background:#000000;
+    border-top:1px solid var(--line);color:var(--dim);font-size:12px;
+    font-variant-numeric:tabular-nums}
+  #statusbar[hidden]{display:none}
+  #statusbar b{color:var(--text);font-weight:600}
+  #lcdLeft,#lcdRight{display:flex;align-items:center;gap:8px;min-width:0}
+  #lcdState{color:var(--term);font-weight:700;letter-spacing:1px;white-space:nowrap}
+  #lcdDims,#lcdPhase{white-space:nowrap}
+  #stBusyWrap{color:var(--term)}
+
+  /* Inline LCD preview state (replaces #statusbar in place; no solid blue slab) */
+  #previewBar{display:flex;align-items:center;gap:8px;padding:4px 12px;min-height:32px;
+    background:#000000;color:var(--term);border-top:1px solid var(--line)}
+  #previewBar[hidden]{display:none}
+  #previewText{flex:1;min-width:0;font-size:12px;font-weight:700;letter-spacing:1px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--term)}
+  #previewApplyBtn,#previewCancelBtn{flex:0 0 auto;font-size:12px;padding:0 8px;
+    min-height:24px;background:#000000;border:1px solid var(--line);color:var(--text)}
+  #previewApplyBtn:hover,#previewCancelBtn:hover{background:#E8F0FF;color:#000000}
+
+  /* ---------- Row 5: enhancements tray (pure #000000 terminal drawer) ---------- */
+  #eqTray{background:#000000;border-top:1px solid var(--line)}
+  #eqTray[hidden]{display:none}
+  #eqHead{display:flex;align-items:center;gap:8px;padding:0 8px;
+    background:#000000;border-bottom:1px solid var(--dim)}
+  #eqHead .tabs{flex:1;min-width:0}
+  #eqResetBtn{flex:0 0 auto;font-size:12px;border:0;color:var(--dim)}
+  #eqResetBtn:hover{color:var(--text);background:#121926}
+  #eqCloseBtn{flex:0 0 auto;width:32px;padding:0;font-size:12px;line-height:1;border:0}
+  #eqBody{max-height:220px;overflow-y:auto;padding:12px;background:#000000}
+
+  /* ---------- Row 3 right: borderless terminal playlist wing ---------- */
+  #playlistWing{position:relative;width:240px;min-width:240px;background:#000000;
+    border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+  #playlistWing[hidden]{display:none}
+  #wingHead{display:flex;align-items:stretch;gap:0;padding:0;
+    background:#000000;border-bottom:1px solid var(--line)}
+  .wing-tab{flex:1 1 0;min-width:0;min-height:32px;padding:4px 4px;
+    background:#000000;color:var(--dim);border:0;border-right:1px solid var(--line);
+    border-radius:0;font-size:11px;font-weight:600;white-space:nowrap;
+    font-variant-numeric:tabular-nums;cursor:pointer;
+    transition:background-color .16s,color .16s}
+  .wing-tab:last-child{border-right:0}
+  .wing-tab:hover{background:#121926;color:#FFFFFF}
+  .wing-tab[aria-selected="true"]{background:var(--cobalt-lo);color:#FFFFFF;font-weight:700}
+  .wing-tab:focus-visible{outline:2px solid #66E83D;outline-offset:-2px}
+  #wingList{flex:1;min-height:0;overflow-y:auto;padding:4px 0;
+    display:flex;flex-direction:column;gap:0;background:#000000}
+  .pl-group{padding:8px 8px 4px;font-size:11px;font-weight:700;letter-spacing:1px;
+    text-align:center;color:var(--dim);user-select:none}
+  .pl-row{display:flex;align-items:center;gap:8px;width:100%;padding:4px 8px;
+    background:#000000;border:0;min-height:24px;
+    color:var(--text);font:inherit;text-align:left;cursor:pointer}
+  .pl-row:hover{background:#121926;color:#FFFFFF}
+  .pl-row.active{background:var(--cobalt-lo);color:#FFFFFF}
+  .pl-mark{flex:0 0 12px;color:var(--term);font-size:10px}
+  .pl-row.active .pl-mark{color:#FFFFFF}
+  .pl-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pl-tag{flex:0 0 auto;color:var(--dim);font-size:11px}
+  .pl-row.active .pl-tag{color:#FFFFFF}
+
+  /* ---------- Row 6: pure #000000 transport deck + targeted XP hardware orbs ---------- */
+  #transportDeck{position:relative;display:flex;flex-direction:column;gap:8px;
+    padding:8px 12px;background:#000000;border-top:1px solid var(--line)}
+  #seekRow{display:flex;align-items:center}
+  #seekBar{flex:1;min-width:0;height:28px;margin:0;cursor:pointer}
+  #seekBar::-webkit-slider-runnable-track{height:8px;border:0;box-shadow:0 0 0 1px var(--line);
+    background:linear-gradient(90deg,#2BB51B,#66E83D)}
+  #seekBar::-moz-range-track{height:8px;border:0;box-shadow:0 0 0 1px var(--line);
+    background:linear-gradient(90deg,#2BB51B,#66E83D)}
+  #seekBar::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
+    width:8px;height:20px;margin-top:-6px;border-radius:999px;
+    background:linear-gradient(180deg,#EEF6FF 0%,#C4D4EC 48%,#8CA3C4 100%);
+    border:1px solid #091426}
+  #seekBar::-moz-range-thumb{width:8px;height:20px;border-radius:999px;
+    background:linear-gradient(180deg,#EEF6FF 0%,#C4D4EC 48%,#8CA3C4 100%);
+    border:1px solid #091426}
+  #seekBar:disabled{opacity:.35;cursor:not-allowed}
+  #deckRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  /* Compact glossy metallic XP round orbs inside the black ASCII frame */
+  #deckPlayBtn,#deckStopBtn,#histPrevBtn,#histNextBtn{
+    flex:0 0 auto;border-radius:50%;padding:0;line-height:1;min-height:0;
+    color:#091426;border:1px solid #4A6A9B;
+    background:radial-gradient(circle at 50% 28%,#F4F8FE 0%,#C9D8EE 42%,#93A9CB 78%,#7E98BF 100%);
+    box-shadow:inset 0 1px 0 #EEF6FF,inset 0 -2px 4px rgba(9,20,38,.45);
+    transition:transform .16s,filter .16s}
+  #deckPlayBtn:hover,#deckStopBtn:hover,#histPrevBtn:hover,#histNextBtn:hover{filter:brightness(1.08)}
+  #deckPlayBtn:active,#deckStopBtn:active,#histPrevBtn:active,#histNextBtn:active{transform:translateY(1px)}
+  #deckPlayBtn{width:36px;height:36px;font-size:13px}
+  #deckPlayBtn[aria-pressed="true"]{border-color:var(--term);
+    box-shadow:0 0 8px rgba(102,232,61,.45),inset 0 1px 0 #EEF6FF,inset 0 -2px 4px rgba(9,20,38,.45)}
+  #deckStopBtn,#histPrevBtn,#histNextBtn{width:28px;height:28px;font-size:11px}
+  /* Crisp ASCII deck toggles: black fill, white border, inverted when active */
+  #eqToggleBtn,#listToggleBtn{flex:0 0 auto;font-size:12px;color:var(--text);
+    background:#000000;border:1px solid var(--line);min-height:28px;padding:0 8px;
+    transition:background-color .16s,color .16s}
+  #eqToggleBtn:hover,#listToggleBtn:hover{background:#121926;color:#FFFFFF}
+  #eqToggleBtn[aria-expanded="true"],#listToggleBtn[aria-expanded="true"]{
+    background:#E8F0FF;color:#000000;font-weight:700}
+  #deckSpeed{flex:0 0 auto;width:96px;margin-left:auto;height:24px}
+  #deckSpeed::-webkit-slider-runnable-track{height:8px;border:0;box-shadow:0 0 0 1px var(--line);
+    background:linear-gradient(90deg,#2BB51B,#66E83D)}
+  #deckSpeed::-moz-range-track{height:8px;border:0;box-shadow:0 0 0 1px var(--line);
+    background:linear-gradient(90deg,#2BB51B,#66E83D)}
+  #deckSpeed::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
+    width:8px;height:16px;margin-top:-4px;border-radius:999px;
+    background:linear-gradient(180deg,#EEF6FF 0%,#C4D4EC 48%,#8CA3C4 100%);
+    border:1px solid #091426}
+  #deckSpeed::-moz-range-thumb{width:8px;height:16px;border-radius:999px;
+    background:linear-gradient(180deg,#EEF6FF 0%,#C4D4EC 48%,#8CA3C4 100%);
+    border:1px solid #091426}
+
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+    background:#000000;border:1px solid var(--line);color:var(--term);
+    padding:8px 16px;opacity:0;pointer-events:none;transition:opacity .16s;z-index:50}
+  #toast.show{opacity:1}
+
+  .seg{display:flex;gap:0;border:1px solid var(--line);overflow:hidden}
+  .seg button{border:0;background:#000000;padding:4px 8px;min-height:24px;color:var(--dim)}
+  .seg button:hover{background:#121926;color:#FFFFFF}
+  .seg button.on,.seg button[aria-pressed="true"]{background:#E8F0FF;color:#000000;
+    font-weight:700;box-shadow:none}
+
+  /* inspector tabs (Math / Color / Effects) */
+  .tabs{display:flex;gap:0}
+  .tabs button{border:0;background:transparent;color:var(--dim);
+    padding:8px 12px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;min-height:0}
+  .tabs button:hover{color:#FFFFFF}
+  .tabs button[aria-selected="true"]{color:var(--term);
+    box-shadow:inset 0 -2px 0 var(--term)}
+  .tab-dot{display:inline-block;width:8px;height:8px;background:var(--term)}
+  .tab-badge{background:#000000;border:1px solid var(--dim);
+    padding:0 4px;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+  [role="tabpanel"][hidden]{display:none}
+
+  /* collapsed tray panels (PBR / View) */
+  details.panel{padding:0}
+  details.panel summary{cursor:pointer;list-style:none;padding:8px 0;font-size:12px;
+    text-transform:uppercase;letter-spacing:1px;color:var(--dim);font-weight:700;
+    user-select:none}
+  details.panel summary::-webkit-details-marker{display:none}
+  details.panel summary:hover{color:var(--text)}
+  details.panel summary:focus-visible{outline:2px solid #66E83D;outline-offset:-2px}
+  details.panel[open] summary{border-bottom:1px solid var(--dim)}
+  details.panel[open]>div{padding:8px 0}
+
+  /* narrow viewport: popovers go full-width */
+  @media (max-width:900px){
+    .popover{position:fixed;top:96px;right:8px;left:8px;width:auto;max-width:none}
+  }
+
+  /* narrow viewport: the playlist wing stacks below the stage */
+  @media (max-width:960px){
+    #deckBody{flex-direction:column}
+    #playlistWing{width:auto;min-width:0;max-height:200px;
+      border-left:0;border-top:1px solid var(--line)}
+    #playlistWing::before,#playlistWing::after{display:none}
+  }
+
+  /* motion sensitivity: no transitions when the user asks for reduced motion */
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+  <div id="shell">
+  <span class="ascii-corner ascii-tl" aria-hidden="true">&#9484;</span>
+  <span class="ascii-corner ascii-tr" aria-hidden="true">&#9488;</span>
+  <span class="ascii-corner ascii-bl" aria-hidden="true">&#9492;</span>
+  <span class="ascii-corner ascii-br" aria-hidden="true">&#9496;</span>
+  <header id="titlebar">
+    <div class="tb-left">
+      <span class="tb-title"><span aria-hidden="true">[<span class="tb-dot">&#9679;</span>]</span> FractDith Player</span>
+      <button id="exportToggleBtn" class="tb-menu-btn" type="button" aria-expanded="false" aria-controls="exportPopover">File</button>
+      <button id="viewToggleBtn" class="tb-menu-btn" type="button" aria-expanded="false" aria-controls="viewPopover">View</button>
+      <div class="seg" role="group" aria-label="Render mode">
+        <button id="modeStaticBtn" type="button" aria-pressed="true">Static</button>
+        <button id="modeLoopBtn" type="button" aria-pressed="false">Loop</button>
+      </div>
+      <button id="helpToggleBtn" class="tb-menu-btn" type="button" aria-label="Help and shortcuts" aria-expanded="false" aria-controls="helpPopover">?</button>
+    </div>
+    <div class="tb-btns">
+      <button id="winCollapseBtn" type="button" aria-label="Collapse drawers">_</button>
+      <button id="winTheaterBtn" type="button" aria-label="Toggle theater width" aria-pressed="false">&#9633;</button>
+      <button id="winListBtn" type="button" aria-label="Toggle playlist wing" aria-expanded="true" aria-controls="playlistWing">&#8801;</button>
+    </div>
+
+    <div id="exportPopover" class="popover" hidden>
+      <h2>File &amp; Export</h2>
+      <div class="row">
+        <label for="resSelect">Canvas &amp; Export Size</label>
+        <select id="resSelect">
+          <option value="128">128&sup2;</option>
+          <option value="256">256&sup2;</option>
+          <option value="512" selected>512&sup2;</option>
+          <option value="1024">1024&sup2;</option>
+        </select>
+      </div>
+      <div class="row">
+        <button id="fullRenderBtn" type="button">Full render</button>
+        <span id="renderTime"></span>
+      </div>
+      <div class="row">
+        <button id="saveBtn" type="button" title="Download recipe as JSON">Save JSON</button>
+        <button id="loadBtn" type="button" title="Load recipe JSON">Load JSON</button>
+      </div>
+      <div class="row">
+        <button id="exportPngBtn" type="button" title="Export current render as PNG">Save PNG</button>
+        <button id="exportJpgBtn" type="button" title="Export current render as JPEG">Save JPEG</button>
+        <button id="exportPbrBtn" type="button" title="Export full PBR map set">PBR set</button>
+      </div>
+    </div>
+
+    <div id="viewPopover" class="popover" hidden>
+      <h2>View &amp; Deck</h2>
+      <div class="popover-actions">
+        <button id="vpEqBtn" type="button">Toggle Enhancements [EQ]</button>
+        <button id="vpListBtn" type="button">Toggle Playlist Wing [List]</button>
+        <button id="vpTheaterBtn" type="button">Toggle Theater Width (&#9633;)</button>
+        <button id="vpCollapseBtn" type="button">Compact Mode (_)</button>
+        <button id="surpriseBtn" type="button" title="Randomize the whole recipe">Surprise Recipe</button>
+      </div>
+    </div>
+
+    <div id="helpPopover" class="popover" hidden>
+      <h2>Shortcuts</h2>
+      <div class="shortcuts">
+        <div><kbd>Space</kbd> Randomize seed</div>
+        <div><kbd>P</kbd> Play / pause loop</div>
+        <div><kbd>Esc</kbd> Close popover / cancel preview</div>
+        <div><kbd>Tab</kbd> Move focus</div>
+      </div>
+    </div>
+  </header>
+  <div id="history" hidden></div>
+  <button id="historyToggleBtn" type="button" hidden aria-hidden="true">History (0)</button>
+
+  <main id="deckBody">
+    <section id="stage">
+      <div id="vizBar">
+        <button id="vizPrevBtn" type="button" aria-label="Previous source">&lt;</button>
+        <span id="vizTitle">Domain warp</span>
+        <button id="vizNextBtn" type="button" aria-label="Next source">&gt;</button>
+        <button id="vizEqBtn" type="button" aria-expanded="false" aria-controls="eqTray">[EQ]</button>
+        <select id="vizResSelect" aria-label="Canvas resolution">
+          <option value="128">128&sup2;</option>
+          <option value="256">256&sup2;</option>
+          <option value="512" selected>512&sup2;</option>
+          <option value="1024">1024&sup2;</option>
+        </select>
+      </div>
+      <div id="viewportWrap"><canvas id="view" width="512" height="512"></canvas></div>
+      <div id="statusbar">
+        <span id="lcdLeft">
+          <b id="lcdState">&#9632; STATIC</b>
+          <span id="stBusyWrap" hidden><b id="stBusyLabel"></b></span>
+        </span>
+        <span hidden>Mode <b id="stMode">albedo</b>&#183;Render <b id="stDims">512&sup2;</b>&#183;Tiles <b id="stTiles">3</b></span>
+        <span id="lcdRight">
+          <span>SEED <b id="stSeed">1337</b></span>
+          <span id="lcdDims">512px</span>
+          <span id="lcdPhase">PH --</span>
+        </span>
+      </div>
+      <div id="previewBar" hidden>
+        <span id="previewText" role="status" aria-live="polite"></span>
+        <button id="previewApplyBtn" type="button">[Apply]</button>
+        <button id="previewCancelBtn" type="button">[Esc]</button>
+      </div>
+      <section id="eqTray" hidden aria-label="Enhancements tray">
+        <div id="eqHead">
+          <div class="tabs" role="tablist" aria-label="Inspector sections">
+            <button type="button" role="tab" id="tabMath" aria-controls="panelMath" aria-selected="true" tabindex="0">Math</button>
+            <button type="button" role="tab" id="tabColor" aria-controls="panelColor" aria-selected="false" tabindex="-1">Color<span id="tabColorDot" class="tab-dot" hidden aria-hidden="true"></span></button>
+            <button type="button" role="tab" id="tabEffects" aria-controls="panelEffects" aria-selected="false" tabindex="-1">Effects<span id="tabFxBadge" class="tab-badge" hidden></span></button>
+          </div>
+          <button id="eqResetBtn" type="button">Reset</button>
+          <button id="eqCloseBtn" type="button" aria-label="Close enhancements tray">&#215;</button>
+        </div>
+        <div id="eqBody">
+          <section class="panel" id="panelMath" role="tabpanel" aria-labelledby="tabMath"><div class="panel-head"><h2>Math</h2><button id="randMathBtn" type="button" class="ghost">Randomize Math</button></div>
+            <div class="seedrow"><label for="seedInput">Seed</label>
+              <input type="number" id="seedInput" min="0" max="4294967295" step="1">
+              <button id="seedDice" type="button" class="ghost" aria-label="Roll a new seed" title="Roll a new seed (keeps settings)">&#127922;</button>
+              <label class="chk" title="Keep the seed when randomizing"><input type="checkbox" id="lockSeed">Lock</label>
+            </div>
+            <div id="srcControls"></div>
+          </section>
+          <section class="panel" id="panelColor" role="tabpanel" aria-labelledby="tabColor" hidden><div class="panel-head"><h2>Color</h2><button id="randColorBtn" type="button" class="ghost">Randomize Color</button></div><div id="palControls"></div></section>
+          <section class="panel" id="panelEffects" role="tabpanel" aria-labelledby="tabEffects" hidden><div class="panel-head"><h2>Effects</h2><button id="randFxBtn" type="button" class="ghost">Randomize Effects</button></div><div id="fxControls"></div></section>
+          <details class="panel"><summary>PBR maps</summary><div id="pbrControls"></div></details>
+          <details class="panel"><summary>View</summary><div id="viewControls"></div></details>
+        </div>
+      </section>
+    </section>
+    <aside id="playlistWing" aria-label="Playlist wing">
+      <div id="wingHead" role="tablist" aria-label="Right panel views">
+        <button id="wingTabPresets" class="wing-tab" type="button" role="tab" data-wing="presets" aria-selected="true" aria-controls="wingList" tabindex="0">Presets</button>
+        <button id="wingTabCatalog" class="wing-tab" type="button" role="tab" data-wing="catalog" aria-selected="false" aria-controls="wingList" tabindex="-1">Catalog</button>
+        <button id="wingTabHistory" class="wing-tab" type="button" role="tab" data-wing="history" aria-selected="false" aria-controls="wingList" tabindex="-1">Hist (0)</button>
+      </div>
+      <div id="wingList" role="tabpanel" aria-labelledby="wingTabPresets"></div>
+    </aside>
+  </main>
+  <section id="transportDeck" aria-label="Playback transport">
+    <div id="seekRow">
+      <input type="range" id="seekBar" min="0" max="1" step="0.005" value="0" aria-label="Loop phase" disabled>
+    </div>
+    <div id="deckRow">
+      <button id="deckPlayBtn" type="button" aria-label="Play or pause loop" aria-pressed="false">&#9654;</button>
+      <button id="deckStopBtn" type="button" aria-label="Stop and switch to Static">&#9632;</button>
+      <button id="histPrevBtn" type="button" aria-label="Previous history item">|&#9668;</button>
+      <button id="histNextBtn" type="button" aria-label="Next history item">&#9654;|</button>
+      <button id="randomizeBtn" type="button" class="primary" title="Roll a new seed &#8212; settings unchanged">[ RANDOMIZE ]&nbsp;<kbd>Space</kbd></button>
+      <button id="eqToggleBtn" type="button" aria-expanded="false" aria-controls="eqTray">[EQ]</button>
+      <button id="listToggleBtn" type="button" aria-expanded="true" aria-controls="playlistWing">[LIST]</button>
+      <input type="range" id="deckSpeed" min="0.05" max="1.5" step="0.05" value="0.25" aria-label="Loop speed">
+    </div>
+  </section>
+  </div>
+
+  <input type="file" id="fileImage" accept="image/*" hidden>
+  <input type="file" id="fileRecipe" accept=".json,application/json" hidden>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

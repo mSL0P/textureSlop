@@ -1,0 +1,228 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+
+<head>
+<title>Reaction-Diffusion Tutorial</title>
+
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Reaction-Diffusion Tutorial" />
+<meta property="og:url" content="http://www.karlsims.com/rd.html" />
+<meta property="og:image" content="http://www.karlsims.com/rd-kf-examples.png" />
+<meta property="og:description" content="Illustrated tutorial of the Gray-Scott Reaction-Diffusion model." />
+
+<link rel="icon" type="image/png" href="rd-icon-sm.png">
+</head>
+
+<html>
+<body bgcolor="#ffffff" text="#000000" leftmargin="20" rightmargin="10" style="font-family:sans-serif">
+
+<table width=874>
+
+<tr><td>
+<center>
+
+
+<img src="rd-banner.jpg" alt="reaction-diffusion banner">
+<p><br>
+
+<span style="font-size:112%"><b>Reaction-Diffusion Tutorial</b></span>
+<p>
+
+Karl Sims
+
+<p><br>
+
+
+A simulation of two virtual chemicals reacting and diffusing on a 2D grid using the Gray-Scott model
+
+</center>
+</td></tr></table>
+
+
+<p>
+
+<table style="border:1px solid black;">
+<tr><td height=20></td></tr>
+<tr>
+<td width=50></td>
+<td>Chemical A is added<br>at a given "feed" rate.</td>
+<td colspan=3></td>
+<td>Chemical B is removed<br>at a given "kill" rate.</td>
+<td width=50></td>
+</tr>
+<tr>
+<td></td>
+<td><img src="rd-feed-a.png" alt="RD feed A"></td>
+<td width=50></td>
+<td width=280 align=center>
+<b>Reaction:</b> two Bs convert an A into B, as if B reproduces using A as food.
+<p><img src="rd-reaction.png" alt="RD reaction">
+</td>
+<td width=64></td>
+<td><img src="rd-kill-b.png" alt="RD kill B"></td>
+</tr>
+<tr><td height=20></td></tr>
+</table>
+
+<p><br>
+
+<table>
+<tr>
+<td width=460 colspan=2>
+<b>Diffusion:</b> both chemicals diffuse so uneven concentrations
+spread out across the grid, but A diffuses faster than B.
+</td>
+<td width=120></td>
+<td width=280 colspan=2>
+The system is approximated by using two numbers at each grid cell for
+the local concentrations of A and B.  (The particles are not individually simulated.)
+</td>
+</tr>
+<tr>
+<td align=center><img src="rd-diffusion-a.png" alt="RD diffuse A"></td>
+<td><img src="rd-diffusion-b.png" alt="RD diffuse B"></td>
+<td></td>
+<td colspan=2 align=center><img src="rd-grid-cells.png" alt="RD grid cells"></td>
+</tr>
+
+<tr><td height=10></td></tr>
+
+<tr>
+<td width=460 colspan=3>
+<br>
+<br>
+When a grid of thousands of cells is simulated,
+larger scale patterns can emerge.&nbsp;&nbsp;&nbsp;
+<br>
+<img src="rd-large-grid.png" alt="RD large grid" align=right>
+</td>
+<td width=12></td>
+<td><img src="rd-small-grid.png" alt="RD small grid"></td>
+</tr>
+
+</table>
+<p><br>
+<p style="width:640px"><br>
+
+The grid is repeatedly updated using the following equations to update the concentrations
+of A and B in each cell, and model the behaviors described above.
+<br>
+<img src="rd-equation.png" alt="gray-scott reaction-diffusion equations">
+
+<p><br>
+
+Some typical values used, for those interested, are:
+D<sub>A</sub>=1.0, D<sub>B</sub>=.5, f=.055, k=.062 (f and k vary for different patterns), and &Delta;t=1.0.
+The Laplacian is performed with a 3x3 convolution with center weight -1, adjacent neighbors .2, and diagonals .05.
+The grid is initialized with A=1, B=0, and a small area is seeded with B=1.
+
+<p><br>
+<p><br>
+
+Surprisingly complex and dynamic behaviors can arise from these fairly simple rules, and adjusting the
+two parameters for the feed rate and kill rate can produce a range of different results. The grid is
+visualized by assigning each cell a color from it's A and B values. Here A is white and B is black.
+
+<p><br>
+
+<img src="rd-kf-examples.png" alt="reaction-diffusion KF examples">
+
+<p><br>
+
+The reaction naturally has two stable states: lots of A with no B to consume it, or lots of B where new
+A is quickly converted into more B. But the diffusion can cause interesting behaviors at the borders
+between the mostly-A and mostly-B areas. In this "mitosis" example, at convex borders of B (black) more A (white) is
+available nearby to diffuse inwards and feed B, so those edges grow outwards as B increases and
+diffuses. But at concave borders, less A diffuses in and B slowly thins out and dies off.  
+This can cause a spot of B to grow and then divide into two as if it were a cell undergoing mitosis.
+
+
+<p style="margin-left:260px">
+<img src="rd-mitosis-vectors.png" alt="RD motisis vectors"></td>
+
+
+<p><br>
+<p><br>
+
+Here are two videos that show a "mitosis" simulation (f=.0367,
+k=.0649) and a "coral growth" simulation (f=.0545, k=.062).  In these
+examples, a lighting model is also used to give the shapes a 3D
+embossed look.
+
+
+
+<p style="margin-left:100px">
+
+<iframe style="border: 1px solid #000;" width="320" height="240" src="https://www.youtube.com/embed/miT1-tBapt0?rel=0&showinfo=0&color=white" frameborder="1" allow="encrypted-media" allowfullscreen></iframe>
+
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+
+<iframe style="border: 1px solid #000;" width="320" height="240" src="https://www.youtube.com/embed/8dTmUr5qKvI?rel=0&showinfo=0&color=white" frameborder="1" allow="encrypted-media" allowfullscreen></iframe>
+
+
+<p><br>
+<p><br>
+
+Additional options can give more possible effects:<br>
+<i>Orientation:</i> diffusion can occur faster in one direction than another to give an orientation to the results.<br>
+<i>Style Map:</i> the feed and kill rates can vary across the grid to give different patterns in different areas.<br>
+<i>Flow:</i> the chemicals can flow across the grid to give various dynamic effects.<br>
+<i>Scale:</i> the size of the pattern changes when the reaction rate is sped up or slowed down relative to
+the diffusion rate.
+
+<p><br>
+
+<img src="rd-4examples.png" alt="reaction-diffusion examples">
+
+<p><br>
+<p><br>
+
+The map below on the left shows the resulting patterns when the kill
+rate varies along the x axis (from .045 to .07) and the feed rate
+varies along the y axis (from .01 to .1).  Some areas are stable with
+solid A or solid B, but a crescent shaped zone between these gives
+various types of complex behaviors.  The second image is a transformed
+version of this map.  The more interesting areas have been expanded
+and warped to fall within a rectangular shape, which can be useful as
+a user-interface for selecting pairs of k,f values to generate
+different reaction-diffusion patterns.
+
+<p>
+
+<table><tr>
+<td width=160></td>
+<td><img src="rd-map-crescent.png" alt="reaction-diffusion map" border=1></td>
+<td width=70></td>
+<td><img src="rd-map.png" alt="reaction-diffusion warped map" border=1></td>
+<td width=120></td>
+</tr></table>
+
+<p><br>
+<p><br>
+
+<b>For further information</b>
+
+<p>
+
+Try this <a href="rdtool.html"><i>RD Tool</i></a> web application to experiment with reaction-diffusion simulations.
+<p>
+<!--
+Visit the <a href="rd-exhibit.html"><i>Reaction-Diffusion Media Wall</i></a> 
+exhibit at the Museum of Science, Boston.
+<br>
+-->
+Also see the Wikipedia page on <a href="http://en.wikipedia.org/wiki/Reaction-diffusion_system">reaction-diffusion</a>.
+
+<p><br>
+
+Back to <a href="index.html">Karl Sims homepage</a>
+
+<p><br>
+
+<font size=1 color="c0c0c0">
+&copy; 2013-2016, Karl Sims, All rights reserved.
+</font>
+
+
+</font>
+</BODY>
+</HTML>

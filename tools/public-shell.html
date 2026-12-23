@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio</title>
+<style>
+  :root{
+    --bg:#0e1014; --panel:#161a21; --panel2:#1d232d; --line:#4b556b;
+    --text:#e5e9f0; --dim:#a3aec0; --accent:#e8a84c; --accent2:#56cfc0;
+    --radius:8px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:var(--bg);color:var(--text);
+    font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .brand{font-weight:700;letter-spacing:.3px;font-size:15px;margin-right:4px}
+  .group{display:flex;align-items:center;gap:8px}
+  .spacer{flex:1}
+  label{color:var(--dim);font-size:12px}
+  select,button{background:var(--panel2);color:var(--text);border:1px solid var(--line);
+    border-radius:6px;padding:8px 12px;font:inherit;font-size:13px;min-height:36px}
+  button{cursor:pointer;transition:background .15s,border-color .15s}
+  button:hover:not(:disabled){background:#262f3d;border-color:var(--accent2)}
+  button:active:not(:disabled){transform:translateY(1px)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#1a1206;font-weight:600}
+  button.primary:hover:not(:disabled){background:#f0b65e;border-color:#f0b65e}
+  button[aria-pressed="true"]{border-color:var(--accent);background:#2a2416}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  :focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  kbd{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+    border-radius:4px;padding:0 4px;font-size:11px;margin-left:4px;font-family:inherit}
+  button.primary kbd{background:rgba(26,18,6,.14);border-color:rgba(26,18,6,.28);color:#1a1206}
+  main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
+    padding:16px;overflow:hidden;
+    background:repeating-conic-gradient(#14171d 0% 25%,#101319 0% 50%) 0 0/24px 24px}
+  #view{display:block;max-width:100%;max-height:100%;width:auto;height:auto;
+    border:1px solid var(--line);border-radius:var(--radius);background:#0e1014;
+    box-shadow:0 12px 36px rgba(0,0,0,.5)}
+  footer{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:8px 16px;background:var(--panel);border-top:1px solid var(--line);
+    color:var(--dim);font-size:12px;font-variant-numeric:tabular-nums}
+  #statusTxt{color:var(--accent2);font-weight:600}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+    background:var(--panel2);color:var(--text);border:1px solid var(--line);
+    border-radius:var(--radius);padding:8px 16px;font-size:13px;
+    opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+  #toast.show{opacity:1}
+  [hidden]{display:none!important}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  @media (max-width:640px){
+    header{padding:8px;gap:8px}
+    select,button{padding:8px 10px;min-height:40px}
+    .spacer{display:none}
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">Studio</div>
+    <div class="group">
+      <button id="genBtn" type="button" class="primary">Surprise Me <kbd>Space</kbd></button>
+      <label for="modeSel">Mode</label>
+      <select id="modeSel">
+        <option value="static">Artwork</option>
+        <option value="loop">Loop</option>
+      </select>
+      <button id="playBtn" type="button" aria-pressed="false" hidden>Play <kbd>P</kbd></button>
+    </div>
+    <div class="spacer"></div>
+    <div class="group">
+      <label for="sizeSel">Size</label>
+      <select id="sizeSel">
+        <option value="512" selected>512&sup2;</option>
+        <option value="1024">1024&sup2;</option>
+      </select>
+      <button id="pngBtn" type="button">Save PNG</button>
+      <button id="jpgBtn" type="button">Save JPEG</button>
+    </div>
+  </header>
+  <main>
+    <canvas id="view" width="512" height="512" aria-label="Generated artwork preview"></canvas>
+  </main>
+  <footer>
+    <span id="statusTxt" role="status" aria-live="polite">Ready</span>
+    <span id="dimsTxt">512&times;512</span>
+  </footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  'use strict';
+  /*__ENGINE_JS__*/
+  var E = FractDith;
+
+  var canvas = document.getElementById('view');
+  var ctx = canvas.getContext('2d');
+  var genBtn = document.getElementById('genBtn');
+  var modeSel = document.getElementById('modeSel');
+  var playBtn = document.getElementById('playBtn');
+  var sizeSel = document.getElementById('sizeSel');
+  var pngBtn = document.getElementById('pngBtn');
+  var jpgBtn = document.getElementById('jpgBtn');
+  var statusTxt = document.getElementById('statusTxt');
+  var dimsTxt = document.getElementById('dimsTxt');
+  var toastEl = document.getElementById('toast');
+
+  var mode = 'static';
+  var playing = false;
+  var busy = false;
+  var rafId = 0;
+  var lastTs = 0;
+  var exportCount = 0;
+  var toastTimer = null;
+  var recipe = null;
+
+  function prefersReducedMotion() {
+    try {
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function nextSeed() {
+    try {
+      if (window.crypto && window.crypto.getRandomValues) {
+        var a = new Uint32Array(1);
+        window.crypto.getRandomValues(a);
+        return a[0] >>> 0;
+      }
+    } catch (e) {}
+    return ((Date.now() ^ (Math.random() * 0x100000000)) >>> 0);
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+
+  function setStatus(text) {
+    statusTxt.textContent = text;
+  }
+
+  function pickEffects(rng) {
+    var keys = Object.keys(E.EFFECT_REGISTRY || {});
+    if (!keys.length) return [];
+    var byStage = {};
+    for (var i = 0; i < keys.length; i++) {
+      var st = String(E.EFFECT_REGISTRY[keys[i]].stage);
+      if (!byStage[st]) byStage[st] = [];
+      byStage[st].push(keys[i]);
+    }
+    var stages = Object.keys(byStage);
+    for (var j = stages.length - 1; j > 0; j--) {
+      var sw = Math.floor(rng() * (j + 1));
+      var tmp = stages[j]; stages[j] = stages[sw]; stages[sw] = tmp;
+    }
+    var want = rng() < 0.45 ? Math.min(2, stages.length) : 1;
+    var items = [];
+    for (var s = 0; s < want; s++) {
+      var list = byStage[stages[s]];
+      var id = list[Math.floor(rng() * list.length)];
+      var def = E.EFFECT_REGISTRY[id];
+      var params = {};
+      if (def && def.defaults) {
+        for (var pk in def.defaults) params[pk] = def.defaults[pk];
+      }
+      items.push({ id: id, mix: 0.45 + rng() * 0.55, params: params });
+    }
+    return items;
+  }
+
+  function buildRecipe(seed, targetMode) {
+    var rng = E.makeRng(seed);
+    var r = E.randomizeRecipe(seed);
+    r.math.mode = targetMode;
+    r.math.seed = seed >>> 0;
+    if (targetMode === 'loop') {
+      var lkeys = Object.keys(E.LOOP_REGISTRY || {});
+      var ltype = lkeys[Math.floor(rng() * lkeys.length)];
+      var ldef = E.LOOP_REGISTRY[ltype];
+      var lp = {};
+      if (ldef && ldef.defaults) {
+        for (var lk in ldef.defaults) lp[lk] = ldef.defaults[lk];
+      }
+      r.math.loop = { type: ltype, t: 0, speed: 0.18 + rng() * 0.22, loopRes: 256, params: lp };
+      if (rng() < 0.65) {
+        var cp = E.randomIqCosineParams(rng);
+        cp.cycles = 1 + Math.floor(rng() * 3);
+        r.color.mode = 'cosine';
+        r.color.cosine = cp;
+        r.color.phase = rng();
+        r.color.cycleSpeed = 0.15 + rng() * 0.3;
+      } else {
+        r.color.cycleSpeed = 0;
+      }
+      r.effects.stackMode = false;
+      r.effects.seed = seed >>> 0;
+      r.effects.items = rng() < 0.45 ? pickEffects(rng).slice(0, 1) : [];
+    } else {
+      r.effects.stackMode = true;
+      r.effects.seed = seed >>> 0;
+      if (rng() < 0.78) r.effects.items = pickEffects(rng);
+    }
+    return E.migrateRecipe(r);
+  }
+
+  function cloneObj(o) {
+    return JSON.parse(JSON.stringify(o));
+  }
+
+  function fitCanvas(w, h) {
+    var wrap = canvas.parentElement;
+    var cs = getComputedStyle(wrap);
+    var aw = Math.max(64, wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+    var ah = Math.max(64, wrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
+    var sc = Math.min(aw / w, ah / h);
+    canvas.style.width = Math.max(1, Math.floor(w * sc)) + 'px';
+    canvas.style.height = Math.max(1, Math.floor(h * sc)) + 'px';
+  }
+
+  function paintResult(res) {
+    if (canvas.width !== res.width || canvas.height !== res.height) {
+      canvas.width = res.width;
+      canvas.height = res.height;
+    }
+    var img = ctx.createImageData(res.width, res.height);
+    img.data.set(res.rgba);
+    ctx.putImageData(img, 0, 0);
+    dimsTxt.textContent = res.width + '\u00d7' + res.height;
+    fitCanvas(res.width, res.height);
+  }
+
+  function renderCurrent(size) {
+    var r = cloneObj(recipe);
+    r.width = size;
+    r.height = size;
+    return E.renderRecipe(r);
+  }
+
+  function stopLoop() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    lastTs = 0;
+  }
+
+  function syncPlayUi() {
+    playBtn.hidden = mode !== 'loop';
+    playBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    playBtn.innerHTML = (playing ? 'Pause' : 'Play') + ' <kbd>P</kbd>';
+  }
+
+  function tick(now) {
+    if (!playing || mode !== 'loop' || !recipe) {
+      stopLoop();
+      return;
+    }
+    if (busy) {
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+    if (!lastTs) lastTs = now;
+    var dt = Math.min(0.1, (now - lastTs) / 1000);
+    lastTs = now;
+    var lp = recipe.math.loop;
+    lp.t = (lp.t + dt * lp.speed) % 1;
+    if (lp.t < 0) lp.t += 1;
+    if (recipe.color.cycleSpeed > 0) {
+      recipe.color.phase = (recipe.color.phase + dt * Math.min(1, recipe.color.cycleSpeed)) % 1;
+    }
+    try {
+      paintResult(renderCurrent(256));
+    } catch (e) {
+      playing = false;
+      stopLoop();
+      syncPlayUi();
+      showToast('Preview paused');
+      return;
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startLoop() {
+    if (mode !== 'loop') return;
+    if (!rafId) {
+      lastTs = 0;
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  function togglePlay() {
+    if (mode !== 'loop') return;
+    playing = !playing;
+    if (playing) startLoop();
+    else stopLoop();
+    syncPlayUi();
+  }
+
+  function generate() {
+    if (busy) return;
+    busy = true;
+    setStatus('Working\u2026');
+    var wasPlaying = playing;
+    stopLoop();
+    setTimeout(function () {
+      try {
+        var sz = mode === 'loop' ? 256 : Math.min(512, parseInt(sizeSel.value, 10) || 512);
+        recipe = buildRecipe(nextSeed(), mode);
+        paintResult(renderCurrent(sz));
+        setStatus('Ready');
+      } catch (e) {
+        setStatus('Ready');
+        showToast('Could not render');
+      } finally {
+        busy = false;
+        if (mode === 'loop' && wasPlaying) {
+          playing = true;
+          startLoop();
+        }
+        syncPlayUi();
+      }
+    }, 0);
+  }
+
+  function exportFile(mime, ext) {
+    if (busy || !recipe) return;
+    busy = true;
+    setStatus('Working\u2026');
+    var sz = parseInt(sizeSel.value, 10) === 1024 ? 1024 : 512;
+    var snap = cloneObj(recipe);
+    snap.width = sz;
+    snap.height = sz;
+    setTimeout(function () {
+      try {
+        var res = E.renderRecipe(snap);
+        var src = document.createElement('canvas');
+        src.width = res.width;
+        src.height = res.height;
+        var sctx = src.getContext('2d');
+        var img = sctx.createImageData(res.width, res.height);
+        img.data.set(res.rgba);
+        sctx.putImageData(img, 0, 0);
+
+        var out = src;
+        if (mime === 'image/jpeg') {
+          out = document.createElement('canvas');
+          out.width = res.width;
+          out.height = res.height;
+          var octx = out.getContext('2d');
+          octx.fillStyle = '#0e1014';
+          octx.fillRect(0, 0, res.width, res.height);
+          octx.drawImage(src, 0, 0);
+        }
+        exportCount += 1;
+        var num = String(exportCount);
+        while (num.length < 3) num = '0' + num;
+        var name = 'artwork-' + num + '.' + ext;
+        out.toBlob(function (blob) {
+          if (!blob) { showToast('Save failed'); return; }
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          showToast('Saved ' + name);
+        }, mime, mime === 'image/jpeg' ? 0.92 : undefined);
+      } catch (e) {
+        showToast('Save failed');
+      } finally {
+        setStatus('Ready');
+        busy = false;
+      }
+    }, 0);
+  }
+
+  genBtn.addEventListener('click', generate);
+  playBtn.addEventListener('click', togglePlay);
+  pngBtn.addEventListener('click', function () { exportFile('image/png', 'png'); });
+  jpgBtn.addEventListener('click', function () { exportFile('image/jpeg', 'jpg'); });
+  modeSel.addEventListener('change', function () {
+    mode = modeSel.value === 'loop' ? 'loop' : 'static';
+    if (mode === 'loop') {
+      playing = !prefersReducedMotion();
+    } else {
+      playing = false;
+      stopLoop();
+    }
+    syncPlayUi();
+    generate();
+  });
+  sizeSel.addEventListener('change', function () {
+    if (mode === 'static' && recipe && !busy) {
+      busy = true;
+      setStatus('Working\u2026');
+      var sz = Math.min(512, parseInt(sizeSel.value, 10) || 512);
+      setTimeout(function () {
+        try {
+          paintResult(renderCurrent(sz));
+        } finally {
+          setStatus('Ready');
+          busy = false;
+        }
+      }, 0);
+    }
+  });
+  window.addEventListener('resize', function () {
+    if (canvas.width && canvas.height) fitCanvas(canvas.width, canvas.height);
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.repeat) return;
+    var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : '';
+    if (ev.code === 'Space' || ev.key === ' ') {
+      if (tag === 'input' || tag === 'select' || tag === 'textarea' || tag === 'button') return;
+      ev.preventDefault();
+      generate();
+    } else if (ev.key === 'p' || ev.key === 'P') {
+      if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+      if (ev.ctrlKey || ev.metaKey || ev.altKey || mode !== 'loop') return;
+      ev.preventDefault();
+      togglePlay();
+    }
+  });
+
+  syncPlayUi();
+  generate();
+})();
+</script>
+</body>
+</html>

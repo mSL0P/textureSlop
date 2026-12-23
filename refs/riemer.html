@@ -1,0 +1,486 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html lang="en">
+<head>
+<meta name="GENERATOR" content="PPWIZARD version 22.148 on WIN64, FREE tool for Windows, OS/2, DOS and UNIX by Dennis Bareis (http://dennisbareis.com/ppwizard.htm)" />
+
+<meta http-equiv="content-type" content="application/xhtml+xml; charset=UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="author" content="Thiadmer Riemersma" />
+<link rel="stylesheet" type="text/css" href="./normalize.css" />
+<link rel="stylesheet" type="text/css" href="./cphase-screen.css" media="screen" title="CompuPhase (screen)" />
+<link rel="stylesheet" type="text/css" href="./cphase-print.css" media="print,braille" />
+<!--[if IE 7]><link rel="stylesheet" type="text/css" href="./cphase-screen-ie7.css" media="screen" /><![endif]-->
+<!--[if lt IE 7]><script defer type="text/javascript" src="../pngfix-ie6.js"></script><![endif]-->
+<title>Riemersma dither</title>
+<meta name="description" content="A halftoning technique that uses a space-filling curve to spread a quantization error over neighbouring pixels.">
+</head>
+<body>
+<!--sphider_noindex-->
+<div id="top" class="doNotDisplay doNotPrint"><h1>Riemersma dither</h1><a href="#main-copy">Skip to main content (skip navigation menu)</a></div>
+<div id="header">
+<div class="superHeader">
+<div class="left">
+You are here:
+<a href="./index_en.htm">Home</a> &gt;
+<a href="./articles_en.htm">Articles</a> &gt;
+<a href="./articles_cg_en.htm">Computer graphics</a> &gt;
+Riemersma dither
+</div>
+<div class="right">
+</div>
+</div>
+<div class="midHeader">
+<div class="right">
+<form action="./search/search.php" method="post" style="margin:0;"><p>
+<input type="text" name="query" tabindex="1" style="color:#777;margin-top:2px;width:10em;" class="textbox" alt="Word(s) to search" placeholder="Search text"/>
+<input type="image" src="./images/b_search.png" name="b_search" alt="submit search" align="top">
+<input type="hidden" name="lang" value="en">
+<input type="hidden" name="search" value="1">
+</p></form>
+</div>
+<div class='anniversary'>
+<img src="./images/40jaar-en.png" alt="40 years" height="75" class="emblem">
+</div>
+<div class="left">
+</div>
+</div>
+<!--/sphider_noindex-->
+<div class="subHeader">
+<span class="doNotDisplay doNotPrint"><br />Navigation:</span>
+<ul class="tabbar">
+<li>
+<a href="./index_en.htm" class=" tab">Home</a>
+</li>
+<li>
+<a href="./projects_en.htm" class=" tab">Projects</a>
+</li>
+<li>
+<a href="./products_en.htm" class=" tab">Products</a>
+</li>
+<li>
+<a href="./articles_en.htm" class="highlighted tab">Documentation</a>
+</li>
+<li>
+<a href="./shop/shopoverview_en.php" class=" tab">Shop</a>
+</li>
+</ul>
+<menu>
+<ul>
+<li class="">        <a href="./articles_en.htm" title="Introduction to the articles">Overview</a></li>
+<li class="">         <a href="./articles_pub_en.htm" title="A list of magazine articles written by CompuPhase employees">Publications</a></li>
+<li class="">    <a href="./articles_appnotes_en.htm" title="CompuPhase product application notes">Application notes</a>
+<ul>
+<li><a href="./articles_an_h0700_en.htm" title="Application notes on USB and Wireless buttons, and iterfaces">USB &amp; Wireless Buttons</a>
+<li><a href="./articles_an_h0400_en.htm" title="Application notes on our audio player/controller series">Audio players/controllers</a>
+<li><a href="./articles_an_animation_en.htm" title="Application notes on our 2D animation engines EGI and AniSprite">2D Animation (EGI &amp; AniSprite)</a>
+<li><a href="./articles_an_ego_en.htm" title="Application notes for the EGO authoring system">EGO for Windows</a>
+</ul>
+</li>
+<li class="highlighted"> <a href="./articles_programming_en.htm" title="Technical articles on computer programming">Programming</a>
+<ul>
+<li><a href="./articles_windows_en.htm" title="Technical articles related to programming for Microsoft Windows">Desktop applications</a>
+<li><a href="./articles_embedded_en.htm" title="Embedded system programming">Embedded systems</a>
+<li><a href="./articles_cg_en.htm" title="Technical articles related to programming computer graphics applications">Computer graphics</a>
+<li><a href="./articles_software_en.htm" title="Miscellaneous software development articles">Miscellaneous</a>
+</ul>
+</li>
+<li class=""> <a href="./articles_electronics_en.htm" title="Technical articles on electronics">Electronics</a>
+<ul>
+<li><a href="./articles_elecprod_en.htm" title="Articles on the production of electronics and storage of components">Production &amp; Storage</a>
+<li><a href="./articles_measurement_en.htm" title="Articles on measurement tools and techniques">Measurement techniques</a>
+<li><a href="./articles_electheory_en.htm" title="Technical articles on theoretical concepts">Theoretical concepts</a>
+<li><a href="./articles_circuits_en.htm" title="Articles describing a concreet circuit">Circuit design</a>
+<li><a href="./articles_elecmisc_en.htm" title="Miscellaneous articles related to electronics">Miscellaneous</a>
+</ul>
+</li>
+</ul>
+</menu>
+</div>
+<!--sphider_noindex-->
+</div>
+<div class="headerfiller"></div>
+<div class="letterHead">
+<img src="./images/cplogo-lp-300.png" alt="" />
+<div class="right">
+<span class="letterHeadTextRight1"> </span><br/>
+<span class="letterHeadTextRight2"> </span><br/>
+<span class="letterHeadTextRight3"> </span><br/>
+<span class="letterHeadTextRight4"> </span>
+</div>
+<div class="left">
+<span class="letterHeadTextLeft1"> </span><br/>
+<span class="letterHeadTextLeft2"> </span><br/>
+<span class="letterHeadTextLeft3"> </span><br/>
+<span class="letterHeadTextLeft4"> </span>
+</div>
+</div>
+<div id="main-copy">
+<button onclick="animateToTop(event)" id="scrolltop" title="Go to top"><span class="icon-chevron-up"></span></button>
+<script language="JavaScript">
+window.onscroll = function() {scrollFunction()};
+function scrollFunction() {
+document.getElementById("scrolltop").style.opacity = (document.body.scrollTop > 100 || document.documentElement.scrollTop > 100) ? 1 : 0;
+}
+function animateToTop(e) {
+e.preventDefault();
+var scrollToTop = window.setInterval(function() {
+var pos = window.pageYOffset;
+if (pos > 100) {
+window.scrollTo(0, pos-100);
+} else {
+window.scrollTo(0, 0);
+window.clearInterval(scrollToTop);
+}
+}, 16);
+}
+</script>
+<!--/sphider_noindex-->
+<h1>Riemersma dither</h1><div class="header1Bar">&nbsp;</div>
+<p><strong>Dithering along a Hilbert curve with restricted error
+proliferation</strong>
+<blockquote class="sideNote">
+An introductory article of the proposed dither technique, entitled "A
+Balanced Dither Algorithm", was published in the December 1998 issue of
+C/C<sup class="top">++</sup> User's Journal (<a href="http://www.ddj.com/cpp/184403590">now available
+on-line</a> courtesy of <a href="http://www.ddj.com/">Dr. Dobb's Journal</a>).
+That article was derived
+from an earlier version of this page. Since the basic operation and properties
+of Riemersma dither were better laid out in the C/C<sup class="top">++</sup> User's Journal article,
+this page focuses more on the more technical aspects of the dither algorithm.
+</blockquote>
+<p>Riemersma dither is a novel dithering algorithm that can reduce a grey scale
+or colour image to any colour map (also called a palette) and that restricts
+the influence of a dithered pixel to a small area around it. It thereby
+combines the advantages of ordered dither and error diffusion dither.
+Applications for the new algorithm would be image processing systems using
+quadtrees and animation file formats that support palette files (especially if
+those animation file formats use some kind of delta-frame encoding).
+<p>The ordered dither and error diffusion dither algorithms both have their
+advantages and disadvantages. The advantage of error diffusion over ordered
+dither is that it can choose colours from any colour map. When you reduce a
+full colour image to palette colour (with 256 colours), you will want to create
+an optimal palette for the image for best quality. The error diffusion dither
+algorithm can use such a palette, but the ordered dither algorithm can only
+dither to colours from a special "uniform" palette (more on this below).
+Ordered this has the advantage that the dithering of one pixel does
+not influence the dithering of surrounding pixels; that is, the dither is
+"localized". This is especially useful when the dithered image is used in an
+animation sequence.
+<h2>Comparing Riemersma Dither with Error Diffusion and Ordered Dither</h2>
+<p>Before diving into the design and implementation of Riemersma dither,
+comparing it with the previously mentioned other dither techniques may clarify
+the concepts. It also allows us to discuss various trade-offs of the different
+dither techniques. By the way, for most of the following discussion I will
+assume that we are given a gray-scale image with shades of gray between
+intensity levels 0 and 255 (for black to white respectively), and that we are
+dithering the image to a bilevel, black & white image.
+<p><strong>Ordered dither</strong> algorithms use a fixed matrix; two common
+approaches are "clustered dot ordered dither" and "dispersed dot ordered
+dither". The halftoning procedure used in newspapers is an example of
+clustered dot dither.
+<p>The ordered dither algorithm compares the gray level of a pixel to a level
+in a dither matrix. Depending on this comparison, the pixel is set to either
+black or white. The matrix contains threshold values between 0 and 255. The
+size of the matrix and the arrangement of the values have an important effect
+on the dither process. When a picture is larger than the dither matrix (and it
+usually is), the matrix is tiled over the image. Every pixel in the source
+image is compared to only one level in the dither matrix. Neighboring pixels
+have no effect on the dither result. The book <a href="#ULICHNEY">"Digital
+Halftoning"</a> goes into details of constructing a matrix.
+<p>The ordered dither algorithm is easily extended to colour output: just split
+the input colour into its RGB components and run each component through the
+dither matrix. Similarly, if the output device can support one extra level of
+gray between black and white (so the output device supports gray levels 0, 128
+and 255), the dither algorithm can first determine the upper and lower bounds
+of each input pixel and then use a dither matrix to choose between either. That
+is, a source pixel below 128 is dithered to either 0 or 128 and a source pixel
+above 128 is dithered to either 128 or 255.
+<p>When the ordered dither is extended both to multiple levels and to colour
+output, this only works if the colour components of the source pixels can be
+<em>independently</em> dithered. In other words, you split each source pixel
+into its Red, Green and Blue values, you dither these separately and then you
+assemble the (dithered) components to a new pixel; assuming that the colour map
+contains an entry that matches the assembled pixel. In short: this works only
+if the palette has been carefully laid out to contain the entries that match
+every possible combination of the levels in the independent Red, Green and
+Blue matrices. Such a palette is called a "uniform colour map". Uniform colour
+maps usually are constructed as (linear) RGB cubes, and, hence, they are far
+inferior to optimized palettes. (See the article <a href="unifpal.htm">"A
+gamma-corrected uniform palette"</a> for a minor improvement on linear uniform
+palettes.)
+<p><strong>Error diffusion dither</strong> algorithms spread the error (caused
+by quantizing a pixel) over neighboring pixels; the best known example of
+error diffusion dither is the "Floyd Steinberg" dither.
+<p>In error diffusion, the value of a pixel is compared to a single threshold of
+50% gray (that is, when black is 0 and white is 255, each pixel is compared
+to 128). The pixel is set to either black or white, based on that comparison.
+After outputting the dithered pixel, the algorithm calculates the difference
+between the source pixel and the output pixel (a simple subtraction), and then
+it spreads this difference (the "error") over neighboring pixels. In other
+words, the algorithm changes the source image as it goes through it. The error
+is partitioned between pixels to the right of the current pixel and pixels
+below the current pixel. The "diffusion" part of the error diffusion algorithm
+is thus two-dimensional.
+<p>Error diffusion is trivially extended to both colour images and to multiple
+output levels. For every source pixel, you still search the closest entry in
+the colour map (i.e., the entry in the palette for which the "error" is the
+smallest). In case of colour output, you split the error into the RGB
+components and you spread these error components to the neighbouring pixels.
+The error diffusion algorithm can work with optimized colour maps, because the
+source pixels are not split into components and reassembled; only the
+quantization error is partitioned.
+<p><strong>Desirable properties of a dither</strong> are:
+<ul>
+<li>The ability to use an optimal (non-uniform) colour map (palette).
+<li>The effect of dithering one pixel should not influence neighbouring pixels.
+<li>In the spatial domain, the dithered image should not have visible dither
+patterns.
+<li>In the frequency domain, the dither should spread the error in the high
+frequencies (which are less visible than the low frequencies).
+</ul>
+<p>The support for optimal colour maps has already been discussed in the
+preceding paragraphs. In my opinion, the visual quality that one gains by
+using an optimized palette is often underestimated. Riemersma dither supports
+optimal colour maps in a similar way as error diffusion algorithms.
+<p>The ordered dither algorithm is a "point process". The value to which a pixel
+is quantized depends only on the pixel colour and its position. With error
+diffusion dithers, on the other hand, the dither result of any pixel also
+depends on the dither results of its neighboring pixels. This means that
+modifying one pixel in the source image can provoke changes in a large area of
+the dithered result. Riemermsa dither is an "area process": the quantization
+of one pixel influences a limited number (typically 16) of neighbouring pixels.
+<p>Ordered dither shows strong patterns, which degrade the subjective quality
+of a dithered picture. Error diffusion dithers suffer from a "directional
+emphasis", which are not as disturbing as the ordered patterns but which are
+quite visible nonetheless. Many texts on implementing the error diffusion
+algorithms propose simple adjustments to remove the "directional emphasis" as
+much as possible (in his book <a href="#ULICHNEY">"Digital Halftoning"</a>,
+Robert Ulichney proposes to use a serpentine raster and adding a small amount
+of white noise to the source image prior to dithering). Although there is still
+only little experience with Riemersma, it appears that Riemersma dither is free
+from both patterning and "directional emphasis" (both due to the use of a space
+filling curve).
+<p>The error diffusion dither algorithms score quite well on the criterion to
+dither primarily in the "high frequencies", which makes the dithered pictures
+more detailed and more attractive (see <a href="#ULICHNEY">"Digital Halftoning"</a>,
+page 236). Ordered dither is coarser than error diffusion, due to the presence
+of low frequencies. Riemersma dither scales somewhere between the two (it is
+coarser than error diffusion).
+<p>The Riemersma dither algorithm presented here is a compromise: it is an "area
+process" instead of a "point process" and the produced dither is coarser than
+that of the error diffusion algorithm. On the positive side is that it can use
+<em>any</em> colour map (especially optimal colour maps) and that it is free
+from patterning and "directional emphasis".
+Riemersma dither was developed with frame animation in mind. As such, the
+"area process" attribute is important, because it can dramatically reduce the size
+of the delta between one frame and the next.
+<p>For a visual comparison of the discussed dither algorithms, below is the
+well known picture of Lena: once as a JPEG file (RGB, and undithered) and three
+times as a dithered image. To compare the four images, you should set the
+display to an RGB mode, because the pictures use optimized palettes, and make
+sure that your browser does not enforce some "web-safe" palette. You can also
+save the images and examine them with a picture viewer of your choosing.
+<table align="center" border=2><tr>
+<td><img src="./images/lena.jpg" alt="Lena source image"><br><strong>Original picture (RGB)</strong></td>
+<td><img src="./images/lena-ord.gif" alt="Lena dithered with 'ordered dither'"><br><strong>Ordered dither, uniform palette</strong></td>
+</tr><tr>
+<td><img src="./images/lena-fs.gif" alt="Lena dithered with 'error diffusion'"><br><strong>Floyd-Steinberg dither (error diffusion), optimized palette</strong></td>
+<td><img src="./images/lena-riem.gif" alt="Lena dithered with 'riemersma dither'"><br><strong>Riemersma dither, optimized palette</strong></td>
+</tr></table>
+<h2>Dithering along a <a href="hilbert.htm">Hilbert curve</a></h2>
+<p>The first step towards a dither procedure that combines localized dither and
+optimized colour mapping is to reduce the error diffusion algorithm to its
+bare essentials. Error diffusion works by adding the difference between a
+pixel in the source image and the resulting mapped pixel to a set of
+neighboring pixels. I reduced this set pixels to a single pixel. Normally,
+the error diffusion algorithm spreads the error (the difference between the
+source pixel and the mapped pixel) both horizontally and vertically, but if
+you only have one pixel to carry the error to, the algorithm implicitly becomes
+one-dimensional.
+<p>I mention the one-dimensional nature of the simplified error diffusion
+algorithm, because the next step is to align the algorithm to a
+<a href="hilbert.htm">Hilbert curve</a>. The Hilbert curve is a "space filling curve",
+it is a kind of fractal that runs through a square grid and visits every grid
+point exactly once without intersecting itself. By applying this
+uni-dimensional algorithm to a Hilbert curve, I have obtained a very simple,
+but effective way to dither a two-dimensional picture.
+<p><img src="./images/lena64.gif" width=256 height=256 alt="Lena dithered along a Hilbert curve" align="right" hspace="10">
+The forwarded error that was mentioned in the previous paragraphs holds
+the accumulated total of all quantization errors. This accumulated error is
+added to the value of a pixel prior to quantizing it. For example, when
+dithering a gray level image to black and white, every pixel is mapped to
+either black (level 0) or white (level 255) and the error introduced by this
+mapping is in the range -127..128 for every pixel (this is the quantization
+error). The single error accumulator is the sum of the quantization errors of
+all pixels that were quantized so far.
+<p>The image (on the right) is again the "Lena" picture dithered with the
+Hilbert curve and the error proliferation as described above. The picture was
+dithered to black & white to better display the artefacts introduced by the
+dither algorithm.
+<p>Although I have simplified the error diffusion algorithm, a change in
+a pixel near the start of the image may still affect, through the error
+accumulator, the quantized values of a large number of subsequent pixels.
+<br clear=all>
+<h2>Reducing the error proliferation</h2>
+Restricting the number of surrounding pixels that the quantization error for
+a pixel affects is simple in concept. Instead of adding the accumulated error
+of <em>all</em> previous pixels to the current pixel before quantizing it, you
+just add to the pixel the accumulated error of the last, say, 16 pixels. In
+other words, you keep a list of the quantization errors of a number of recent
+pixels. At every new pixel to quantize, to add to the pixel value all the
+quantization errors in the list. Then you quantize the pixel. This creates
+a new quantization error (for the pixel just quantized). This error is added
+to the list, while removing the oldest error entry from the list.
+<p>There is a pitfall in this scheme: when removing an entry from the
+quantization error list, you are effectively adding a bias of the negative
+value of the removed entry to the list.
+<p>An example will make this clearer. Assume that you keep a list of 4 most
+recent quantization errors. When dithering a gray surface (gray value 128)
+to black and white, the progression would be:
+<p>
+<table border=1 cellspacing=1 cellpadding=4 align="center">
+<caption align=bottom>Limited quantization error list without decay</caption>
+<tr align=center><th colspan=4>quantization<br>error list</th><th>source<br>pixel</th><th>adjusted<br>pixel</th><th>quantized<br>pixel</th></tr>
+<tr align=center><td>    0 </td><td>    0 </td><td>    0 </td><td>    0 </td><td> 128 </td><td> 128 </td><td> 255 </td></tr>
+<tr align=center><td>    0 </td><td>    0 </td><td>    0 </td><td> -127 </td><td> 128 </td><td>   1 </td><td>   0 </td></tr>
+<tr align=center><td>    0 </td><td>    0 </td><td> -127 </td><td>  128 </td><td> 128 </td><td> 129 </td><td> 255 </td></tr>
+<tr align=center><td>    0 </td><td> -127 </td><td>  128 </td><td> -127 </td><td> 128 </td><td>   2 </td><td>   0 </td></tr>
+<tr align=center><td> -127 </td><td>  128 </td><td> -127 </td><td>  128 </td><td> 128 </td><td> 130 </td><td> 255 </td></tr>
+<tr align=center><td>  128 </td><td> -127 </td><td>  128 </td><td> -127 </td><td> 128 </td><td> 130 </td><td> 255 </td></tr>
+</table>
+<p>Notes about the construction of the table:
+<ul>
+<li> The "adjusted pixel" value is the source pixel plus all values in the
+"quantization error list".
+<li> The adjusted pixel is mapped to either 0 or 255, whichever is closest.
+This becomes the "quantized pixel" result.
+<li> The difference between the source pixel and the quantized pixel becomes
+the new (rightmost) entry in the quantization error list on the next row.
+<li> Gray level 128 is slightly above the mid-level between 0 and 255. That is
+why the adjusted pixel is slowly incrementing in the first five rows.
+</ul>
+<p>On the sixth line, the leftmost value was dropped from the list. The
+accumulated error of the list is suddenly 127 higher than what it should have
+been. Dropping the oldest entry from the root creates a severe error in the
+dithered result.
+<p>In the quantization error list of the above example, all entries have the
+same weight. The solution to the problem of the "bias" introduced by dropping
+a value from the list is to give the old entries in the quantization error list
+a (much) smaller weight than the new entries. As an entry moves down from the
+top of the list towards the bottom, its weight gradually lowers. An
+exponentially decaying curve works well in my experience.
+<p>First, you need to choose the ratio of the highest weight versus the lowest
+weight. The length of the quantization error list is another parameter that
+you must select. When the ratio is <b>r</b> and the list length is <b>q</b>,
+then the base value for the exponential curve is:
+<center><img src="./images/hilbert3.gif" alt="b = exp(log(r) / (q-1))"></center>
+and the weight of every list item is:
+<center><img src="./images/hilbert4.gif" alt="list[i] = 1/r * pow(b, i)"></center>
+for <b>i</b> is 0 to (<b>q</b> - 1).
+<p>The following table is a same example, but now the four values have a
+weight attached to them. The oldest entry has the weight of 1/4th of the
+newest entry.
+<p>
+<table border=1 cellspacing=1 cellpadding=4 align="center">
+<caption align=bottom>Limited quantization error list with exponential decay</caption>
+<tr align=center><th colspan=4>quantization<br>error list</th><th>source<br>pixel</th><th>adjusted<br>pixel</th><th>quantized<br>pixel</th></tr>
+<tr align=center><td>    0 </td><td>    0 </td><td>    0 </td><td>    0 </td><td> 128 </td><td> 128 </td><td> 255 </td></tr>
+<tr align=center><td>    0 </td><td>    0 </td><td>    0 </td><td> -127 </td><td> 128 </td><td>   1 </td><td>   0 </td></tr>
+<tr align=center><td>    0 </td><td>    0 </td><td> -127 </td><td>  128 </td><td> 128 </td><td> 176 </td><td> 255 </td></tr>
+<tr align=center><td>    0 </td><td> -127 </td><td>  128 </td><td> -127 </td><td> 128 </td><td>  30 </td><td>   0 </td></tr>
+<tr align=center><td> -127 </td><td>  128 </td><td> -127 </td><td>  128 </td><td> 128 </td><td> 195 </td><td> 255 </td></tr>
+<tr align=center><td>  128 </td><td> -127 </td><td>  128 </td><td> -127 </td><td> 128 </td><td>  63 </td><td>   0 </td></tr>
+<tr align=center><th colspan=4>weights</th><td></td><td></td><td></td></tr>
+<tr align=center><td> 0.25 </td><td> 0.40 </td><td> 0.63 </td><td>  1.0 </td><td></td><td></td><td></td></tr>
+</table>
+<p>The resulting dither pattern in the last table is what we would expect for
+the dither pattern for mid-level gray. Note that the quantization error list
+is much too short to achieve a decent dither quality. I regard an error list
+of 16 as a minimum. In my own implementation, I have also set the weight ratio
+of the oldest entry versus the newest entry to 1:16 (instead of to 1:4 as in
+the above table).
+<h2>Other space filling curves</h2>
+<p>The <a href="hilbert.htm">Hilbert curve</a> is a simple curve that has a high
+coherence of neighbouring pixels. Relating to dithering alogn the path of a space
+filling curve, the high coherence of neigbouring pixels means that the quantization
+error in each pixel is spread foremost over its closely surrounding neighbours.
+This is obviously a good property, because it keeps the quantization errors from
+"bleeding" into remote surroundings of the pixel.
+<p>As a general purpose curve, the Hilbert curve is the best choice. For any specific
+image, however, one can often create a curve that is optimal <em>for that picture</em>.
+Such curves are called "context-based space filling curves", see <a href="#DAFNER">the
+paper by Dafner <em>et al.</em></a> for an example. Using a context based curve
+might improve the image quality of the dither, and especially its perceived
+sharpness, due to higher coherence of neighbouring pixels.
+<p>However, for the purposes of animation and image compression, it is disadvantageous
+to use a different space filling curve for each image or frame. First of all, the
+you may need to store the space filling curve. Secondly, different space filling
+curves could generate large differences in successive frames. Both of these aspects
+depend on how the image is stored and, of course, on how much the curves of two
+successive frames change.
+<h2>Example program</h2>
+<p>A simple <a href="./riemer.c">example program in C</a> that created the
+dithered "Lena" (black & white) picture on this page implements the concepts of
+this article. It was tested with Borland C<sup class="top">++</sup> for DOS in large memory model, but
+I have tried to avoid non-portable constructs. The bulk of the code deals with
+the Hilbert curve generation. The implementation of the error proliferation is
+straightforward.
+<h2>Conclusion</h2>
+<p>Although this paper focuses on dithering to black and white, the same
+principles apply to the case where intermediate gray levels are available.
+In a similar vein, the algorithm can be adapted to colour images (and
+restricted colour maps) by keeping three quantization error lists, for each
+of the red, green and blue channels.
+<p>Dithering along a space filling curve is a relatively young object of
+study. I expect that the results of the simple dither that I have presented
+here can be adjusted and improved, for example:
+<ul>
+<li>by using a different space filling curve, like Peano or Sierpinsky,
+<li>by adjusting the decay speed and the length of the quantization error list,
+<li>by substituting the exponential decaying weights by a different curve.
+</ul>
+<p>Related to dithering are the topics of computing the best colour map
+(creating an optimal palette) and of <a href="cmetric.htm">doing the
+quantization step as accurately as possible</a>.
+<h2>References</h2>
+<dl id="indent">
+<a class="anchor" name="DAFNER"></a>
+<dt>
+Dafner, R., D. Cohen-Or and Y. Matias; "Context-based Space Filling Curves";
+Computer Graphics Forum; volume 19, issue 3 (August 2000).
+<dd>This article presents a simple algorithm to generate a space-filling
+curve by merging blocks of 2&times;2 pixels. The selection of which blocks
+to combine, in what order, is based on a user-defined "weight" function. By
+making the weight function a function of the pixel coherence of the blocks,
+this allows one to generate a space-filling curve with optimal coherence for
+a particular picture.
+<a class="anchor" name="GOSSELINK"></a>
+<dt>
+Gosselink, Pieter; "Gosselink Dither"; Dr. Dobb's Journal;
+volume 19, issue 15 (December 1994).
+<dd>Gosselink dither combines ordered dither and error diffusion by creating
+a large set of square tiles, one for each possible colour in an RGB cube.
+Each tile is then dithered using a simplified error diffusion algorithm. The
+dithered tiles are used as ordered dither matrices, where the RGB indices of
+each pixel in the original picture select the tile to use. The memory
+requirements of Gosselink dither are steep.
+<a class="anchor" name="RIEMERSMA"></a>
+<dt>
+Riemersma, Thiadmer; "A Balanced Dither Algorithm"; C/C<sup class="top">++</sup> Users
+Journal; volume 16, issue 12 (December 1998).
+<dd>The article derived from this WWW page contains more introductary
+material plus discussions of the ordered dither and the error diffusion
+dither algorithms.
+<a class="anchor" name="ULICHNEY"></a>
+<dt>
+Ulichney, Robert; "Digital Halftoning"; The MIT Press; 1987.
+<dd>An overview and discussion of various dithering and halftoning
+algorithms. The book is becoming somewhat outdated: new error diffusion
+matrices like Burkes and Sierra are absent from the book, and the research
+on dithering using space-filling curves is also missing.<br>
+The book may be out of print, but <i><a href="http://www.ddj.com">Dr. Dobb's
+Journal</a></i> publishes a CD-ROM that contains Ulichney's book in electronic
+form.
+</dl>
+</div> <div id="footer"> <div class="left"> Copyright &copy; 2021&ndash;2026, <span class="byline-name">Thiadmer Riemersma</span>, <a href="https://www.compuphase.com/">CompuPhase</a><br/>Updated: 2021-07-18 </div> <br class="doNotDisplay doNotPrint" /> <div class="right"> <a rel="license" href="http://creativecommons.org/licenses/by-sa/3.0/"><img alt="Creative Commons License" border="0" align="right" src="./images/somerights20.png"/></a> <small>This work is licensed under a &nbsp; <br/> <a rel="license" href="http://creativecommons.org/licenses/by-sa/3.0/">Creative Commons License</a> &nbsp;</small> </div> </div> </body> </html>
